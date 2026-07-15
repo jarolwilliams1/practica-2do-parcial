@@ -1,0 +1,38 @@
+---
+- name: Practica 2do Parcial - Administracion de Servidores con Ansible
+  hosts: docker
+  gather_facts: yes  # Necesario para obtener el SO y el hostname automáticamente
+
+  tasks:
+    - name: 1. Mostrar el nombre del host y el sistema operativo
+      debug:
+        msg: "Conectado a {{ ansible_hostname }} ejecutando {{ ansible_distribution }} {{ ansible_distribution_version }}"
+
+    - name: 2. Crear el directorio /tmp/ansible-demo
+      file:
+        path: /tmp/ansible-demo
+        state: directory
+        mode: '0755'
+
+    - name: 3. Crear el archivo info.txt con datos del servidor
+      copy:
+        dest: /tmp/ansible-demo/info.txt
+        content: |
+          Nombre del Servidor: {{ ansible_hostname }}
+          Sistema Operativo: {{ ansible_distribution }} {{ ansible_distribution_version }}
+        mode: '0644'
+
+    - name: 4. Crear directorios mediante un loop (logs, backup, config)
+      file:
+        path: "/tmp/ansible-demo/{{ item }}"
+        state: directory
+        mode: '0755'
+      loop:
+        - logs
+        - backup
+        - config
+
+    - name: 5. Mostrar mensaje únicamente si el sistema operativo es Ubuntu
+      debug:
+        msg: "¡Confirmado! Este servidor corre en Ubuntu Linux."
+      when: ansible_distribution == "Ubuntu"
